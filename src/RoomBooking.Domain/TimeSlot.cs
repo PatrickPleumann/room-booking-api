@@ -22,9 +22,7 @@ namespace RoomBooking.Domain
 
         public bool Overlaps(TimeSlot other)
         {
-            if (Start < other.End && other.Start < End) return true;
-
-            return false;
+            return Start < other.End && other.Start < End;
         }
     }
 }
