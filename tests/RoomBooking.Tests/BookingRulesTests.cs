@@ -32,7 +32,7 @@ namespace RoomBooking.Tests
 
             var existingBooking = new Booking(existingRoomId, new TimeSlot(  //existing
                 new DateTime(dateOnly, new TimeOnly(existingStartTimeHrs, existingStartTimeMinutes)),
-                new DateTime(dateOnly, new TimeOnly(existingEndTimeHrs, existingEndTimeMinutes))));
+                new DateTime(dateOnly, new TimeOnly(existingEndTimeHrs, existingEndTimeMinutes))),1);
 
             var bookingsList = new List<Booking>();
             bookingsList.Add(existingBooking);
@@ -53,7 +53,7 @@ namespace RoomBooking.Tests
 
             var existingBooking = new Booking(1, new TimeSlot( //existing
                 new DateTime(dateOnly, new TimeOnly(11, 0)),
-                new DateTime(dateOnly, new TimeOnly(13, 0))));
+                new DateTime(dateOnly, new TimeOnly(13, 0))),1);
 
             existingBooking.Cancel();
 
@@ -75,11 +75,11 @@ namespace RoomBooking.Tests
 
             var bookingWithoutConflict = new Booking(1, new TimeSlot( //existing
                 new DateTime(dateOnly, new TimeOnly(13, 0)),
-                new DateTime(dateOnly, new TimeOnly(14, 0))));
+                new DateTime(dateOnly, new TimeOnly(14, 0))),1);
 
             var bookingWithConflict = new Booking(1, new TimeSlot( //existing
                 new DateTime(dateOnly, new TimeOnly(11, 0)),
-                new DateTime(dateOnly, new TimeOnly(13, 0))));
+                new DateTime(dateOnly, new TimeOnly(13, 0))),1);
 
             var bookingsList = new List<Booking>();
             bookingsList.Add(bookingWithoutConflict);
@@ -95,6 +95,7 @@ namespace RoomBooking.Tests
         private Booking ReturnNewBooking()
         {
             int roomId = 1;
+            int attendees = 1;
 
             var startTime = new TimeOnly(10, 0);
             var startDateTime = new DateTime(dateOnly, startTime);
@@ -104,7 +105,7 @@ namespace RoomBooking.Tests
 
             var timeSlot = new TimeSlot(startDateTime, endDateTime);
 
-            var newBooking = new Booking(roomId, timeSlot);
+            var newBooking = new Booking(roomId, timeSlot,attendees);
 
             return newBooking;
         }
