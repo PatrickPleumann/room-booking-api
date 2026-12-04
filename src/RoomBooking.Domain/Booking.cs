@@ -14,7 +14,6 @@
             RoomId = roomId;
             TimeSlot = timeSlot;
             Attendees = attendees;
-
         }
 
         public void Cancel() => Status = BookingStatus.Cancelled;

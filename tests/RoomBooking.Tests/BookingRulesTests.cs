@@ -4,7 +4,7 @@ namespace RoomBooking.Tests
 {
     public class BookingRulesTests
     {
-        DateOnly dateOnly = new DateOnly(2026, 11, 25);
+        DateOnly testDate = new DateOnly(2026, 6, 1);
         private const int RoomCapacity = 10;
 
         [Fact]
@@ -32,8 +32,8 @@ namespace RoomBooking.Tests
             var newBooking = ReturnNewBooking();
 
             var existingBooking = new Booking(existingRoomId, new TimeSlot(  //existing
-                new DateTime(dateOnly, new TimeOnly(existingStartTimeHrs, existingStartTimeMinutes)),
-                new DateTime(dateOnly, new TimeOnly(existingEndTimeHrs, existingEndTimeMinutes))),1);
+                new DateTime(testDate, new TimeOnly(existingStartTimeHrs, existingStartTimeMinutes)),
+                new DateTime(testDate, new TimeOnly(existingEndTimeHrs, existingEndTimeMinutes))),1);
 
             var bookingsList = new List<Booking>();
             bookingsList.Add(existingBooking);
@@ -53,8 +53,8 @@ namespace RoomBooking.Tests
             var newBooking = ReturnNewBooking();
 
             var existingBooking = new Booking(1, new TimeSlot( //existing
-                new DateTime(dateOnly, new TimeOnly(11, 0)),
-                new DateTime(dateOnly, new TimeOnly(13, 0))),1);
+                new DateTime(testDate, new TimeOnly(11, 0)),
+                new DateTime(testDate, new TimeOnly(13, 0))),1);
 
             existingBooking.Cancel();
 
@@ -75,12 +75,12 @@ namespace RoomBooking.Tests
             var newBooking = ReturnNewBooking();
 
             var bookingWithoutConflict = new Booking(1, new TimeSlot( //existing
-                new DateTime(dateOnly, new TimeOnly(13, 0)),
-                new DateTime(dateOnly, new TimeOnly(14, 0))),1);
+                new DateTime(testDate, new TimeOnly(13, 0)),
+                new DateTime(testDate, new TimeOnly(14, 0))),1);
 
             var bookingWithConflict = new Booking(1, new TimeSlot( //existing
-                new DateTime(dateOnly, new TimeOnly(11, 0)),
-                new DateTime(dateOnly, new TimeOnly(13, 0))),1);
+                new DateTime(testDate, new TimeOnly(11, 0)),
+                new DateTime(testDate, new TimeOnly(13, 0))),1);
 
             var bookingsList = new List<Booking>();
             bookingsList.Add(bookingWithoutConflict);
@@ -135,6 +135,41 @@ namespace RoomBooking.Tests
             Assert.True(result);
         }
 
+        [Theory]
+        [InlineData(11, 59, false)]
+        [InlineData(12, 0, true)]
+        [InlineData(12, 1, true)]
+        public void DateTimeStartsAtOrAfter_ValidateDateTime_ReturnsTrueOrFalse(int startingHours, int startingMinutes, bool expectedResult)
+        {
+            //arrange
+            int roomId = 1;
+            int attendees = 5;
+
+            var timeOnly = new TimeOnly(startingHours, startingMinutes);
+            var dateTimeStart = new DateTime(testDate, timeOnly);
+            var dateTimeEnd = new DateTime(testDate, timeOnly.AddHours(1));
+
+            var timeSlot = new TimeSlot(dateTimeStart, dateTimeEnd);
+            var booking = new Booking(roomId, timeSlot, attendees);
+
+            var dateTimeNow = new DateTime(testDate, new TimeOnly(12, 0));
+
+            //act
+            var result = BookingRules.DateTimeStartsAtOrAfter(booking, dateTimeNow);
+
+            //assert
+            Assert.Equal(expectedResult, result);
+        }
+
+
+
+
+
+
+        /// <summary>
+        /// Helper Method: Returns a new "Booking"-Object for testing reasons.
+        /// </summary>
+        /// <returns></returns>
 
         private Booking ReturnNewBooking()
         {
@@ -142,10 +177,10 @@ namespace RoomBooking.Tests
             int attendees = 1;
 
             var startTime = new TimeOnly(10, 0);
-            var startDateTime = new DateTime(dateOnly, startTime);
+            var startDateTime = new DateTime(testDate, startTime);
 
             var endTime = new TimeOnly(12, 0);
-            var endDateTime = new DateTime(dateOnly, endTime);
+            var endDateTime = new DateTime(testDate, endTime);
 
             var timeSlot = new TimeSlot(startDateTime, endDateTime);
 
@@ -154,15 +189,20 @@ namespace RoomBooking.Tests
             return newBooking;
         }
 
+        /// <summary>
+        /// Helper Method: Returns a new "Booking"-Object, with variable attendees as parameter
+        /// </summary>
+        /// <param name="attendees">Builds object with THIS amount of attendees value.</param>
+        /// <returns></returns>
         private Booking ReturnNewBookingWithAttendees(int attendees)
         {
             int roomId = 1;
 
             var startTime = new TimeOnly(10, 0);
-            var startDateTime = new DateTime(dateOnly, startTime);
+            var startDateTime = new DateTime(testDate, startTime);
 
             var endTime = new TimeOnly(12, 0);
-            var endDateTime = new DateTime(dateOnly, endTime);
+            var endDateTime = new DateTime(testDate, endTime);
 
             var timeSlot = new TimeSlot(startDateTime, endDateTime);
 
