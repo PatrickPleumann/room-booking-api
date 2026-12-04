@@ -11,5 +11,10 @@
             }
             return false;
         }
+
+        public static bool IsWithinCapacity(Booking booking, int capacity)
+        {
+            return booking.Attendees <= capacity;
+        }
     }
 }

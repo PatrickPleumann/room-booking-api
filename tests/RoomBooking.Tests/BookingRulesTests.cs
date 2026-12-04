@@ -5,6 +5,7 @@ namespace RoomBooking.Tests
     public class BookingRulesTests
     {
         DateOnly dateOnly = new DateOnly(2026, 11, 25);
+        private const int RoomCapacity = 10;
 
         [Fact]
         public void HasConflict_NoExistingBookings_ReturnsFalse()
@@ -92,6 +93,49 @@ namespace RoomBooking.Tests
             Assert.True(result);
         }
 
+        [Fact]
+        public void IsWithinCapacity_AttendeesExceedCapacity_ReturnsFalse()
+        {
+            //arrange
+            int attendees = RoomCapacity + 1;
+            var booking = ReturnNewBookingWithAttendees(attendees);
+
+            //act
+            var result = BookingRules.IsWithinCapacity(booking, RoomCapacity);
+
+            //assert
+            Assert.False(result);
+        }
+
+        [Fact]
+        public void IsWithinCapacity_AttendeesIsEqualCapacity_ReturnsTrue()
+        {
+            //arrange
+            int attendees = RoomCapacity;
+            var booking = ReturnNewBookingWithAttendees(attendees);
+
+            //act
+            var result = BookingRules.IsWithinCapacity(booking, RoomCapacity);
+
+            //assert
+            Assert.True(result);
+        }
+
+        [Fact]
+        public void IsWithinCapacity_AttendeesBelowCapacity_ReturnsTrue()
+        {
+            //arrange
+            int attendees = RoomCapacity - 1;
+            var booking = ReturnNewBookingWithAttendees(attendees);
+
+            //act
+            var result = BookingRules.IsWithinCapacity(booking, RoomCapacity);
+
+            //assert
+            Assert.True(result);
+        }
+
+
         private Booking ReturnNewBooking()
         {
             int roomId = 1;
@@ -106,6 +150,23 @@ namespace RoomBooking.Tests
             var timeSlot = new TimeSlot(startDateTime, endDateTime);
 
             var newBooking = new Booking(roomId, timeSlot,attendees);
+
+            return newBooking;
+        }
+
+        private Booking ReturnNewBookingWithAttendees(int attendees)
+        {
+            int roomId = 1;
+
+            var startTime = new TimeOnly(10, 0);
+            var startDateTime = new DateTime(dateOnly, startTime);
+
+            var endTime = new TimeOnly(12, 0);
+            var endDateTime = new DateTime(dateOnly, endTime);
+
+            var timeSlot = new TimeSlot(startDateTime, endDateTime);
+
+            var newBooking = new Booking(roomId, timeSlot, attendees);
 
             return newBooking;
         }
