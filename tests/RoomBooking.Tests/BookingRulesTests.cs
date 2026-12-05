@@ -162,10 +162,6 @@ namespace RoomBooking.Tests
         }
 
 
-
-
-
-
         /// <summary>
         /// Helper Method: Returns a new "Booking"-Object for testing reasons.
         /// </summary>
