@@ -11,5 +11,14 @@
             }
             return false;
         }
+
+        public static bool IsWithinCapacity(Booking booking, int capacity)
+        {
+            return booking.Attendees <= capacity;
+        }
+        public static bool DateTimeStartsAtOrAfter(Booking booking, DateTime now)
+        {
+            return booking.TimeSlot.Start >= now;
+        }
     }
 }
