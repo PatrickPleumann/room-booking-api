@@ -16,6 +16,14 @@
             Attendees = attendees;
         }
 
-        public void Cancel() => Status = BookingStatus.Cancelled;
+        public void Cancel(DateTime now)
+        {
+            if (Status == BookingStatus.Cancelled)
+                throw new InvalidOperationException("Invalid cancellation: Booking has already been cancelled.");
+            if (TimeSlot.Start <= now)
+                throw new InvalidOperationException($"Invalid cancellation: Cancellation time: {now} must be before booking starts {TimeSlot.Start}.");
+
+            Status = BookingStatus.Cancelled;
+        }
     }
 }
