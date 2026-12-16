@@ -4,6 +4,7 @@ namespace RoomBooking.Tests
 {
     public class BookingTests
     {
+        private const int Attendees = 10;
         private int RoomId = 1;
         DateOnly testDate = new DateOnly(2026, 6, 1);
 
@@ -49,9 +50,8 @@ namespace RoomBooking.Tests
         public void Cancel_CancellationRightBeforeBookingStarts_BookingStatusGetsCancelled() //Happy Path
         {
             //arrange
-            var attendees = 10;
             var timeSlot = ReturnNewTimeSlot(10,0,11,0);
-            var booking = new Booking(RoomId, timeSlot, attendees);
+            var booking = new Booking(RoomId, timeSlot, Attendees);
             var validCancellationDateTime = new DateTime(testDate, new TimeOnly(9, 59));
             //act
 
@@ -67,9 +67,8 @@ namespace RoomBooking.Tests
         public void Cancel_CancellationAttemptAtVariousInvalidTimes_ThrowsInvalidOperationException(int nowTimeHrs, int nowTimeMinutes)
         {
             //arrange
-            var attendees = 10;
             var timeSlot = ReturnNewTimeSlot(10,0,11,0);
-            var booking = new Booking(RoomId, timeSlot, attendees);
+            var booking = new Booking(RoomId, timeSlot, Attendees);
             var invalidCancellationDateTime = new DateTime(testDate,new TimeOnly(nowTimeHrs, nowTimeMinutes));
 
             //act & assert
@@ -80,9 +79,8 @@ namespace RoomBooking.Tests
         public void Cancel_BookingGetsCancelledTwice_ThrowsInvalidOperationException()
         {
             //arrange
-            var attendees = 10;
             var timeSlot = ReturnNewTimeSlot(10, 0, 11, 0);
-            var booking = new Booking(RoomId, timeSlot, attendees);
+            var booking = new Booking(RoomId, timeSlot, Attendees);
             var firstcancellationTime = new DateTime(testDate, new TimeOnly(9, 0));
 
             booking.Cancel(firstcancellationTime);
@@ -93,9 +91,49 @@ namespace RoomBooking.Tests
             Assert.Throws<InvalidOperationException>(() => booking.Cancel(secondCancellationTime));
         }
 
+        [Theory]
+        [InlineData(14)]
+        [InlineData(481)]
 
+        public void Ctor_DurationTooShortOrTooLong_ThrowsArgumentException(int duration)
+        {
+            //arrange
+            var dateTimeStart = new DateTime(testDate, new TimeOnly(8, 0));
+            var dateTimeEnd = dateTimeStart.AddMinutes(duration);
+            var timeSlot = new TimeSlot(dateTimeStart, dateTimeEnd);
 
+            //act && assert
+            Assert.Throws<ArgumentException>(() => new Booking(RoomId, timeSlot, Attendees));
+        }
 
+        [Theory]
+        [InlineData(15)]
+        [InlineData(480)]
+
+        public void Ctor_ValidDuration_AssignsValues(int duration) //Happy Path
+        {
+            //arrange
+            var dateTimeStart = new DateTime(testDate, new TimeOnly(8, 0));
+            var dateTimeEnd = dateTimeStart.AddMinutes(duration);
+            var timeSlot = new TimeSlot(dateTimeStart, dateTimeEnd);
+
+            //act
+            var booking = new Booking(RoomId, timeSlot, Attendees);
+
+            //assert
+            Assert.Equal(dateTimeStart, booking.TimeSlot.Start);
+            Assert.Equal(dateTimeEnd, booking.TimeSlot.End);
+        }
+
+        [Fact]
+        public void Ctor_TimeSlotIsNull_ThrowsArgumentNullException()
+        {
+            //arrange
+            TimeSlot? timeSlot = null;
+
+            //act && assert
+            Assert.Throws<ArgumentNullException>(() => new Booking(RoomId, timeSlot, Attendees));
+        }
         /// <summary>
         /// Returns TimeSlot with fixed times from 10:00 to 12:00.
         /// </summary>
