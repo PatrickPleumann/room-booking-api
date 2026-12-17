@@ -56,7 +56,8 @@ namespace RoomBooking.Tests
                 new DateTime(testDate, new TimeOnly(11, 0)),
                 new DateTime(testDate, new TimeOnly(13, 0))),1);
 
-            existingBooking.Cancel();
+            var validCancellationTime = new DateTime(testDate, new TimeOnly(10, 0));
+            existingBooking.Cancel(validCancellationTime);
 
             var bookingsList = new List<Booking>();
             bookingsList.Add(existingBooking);

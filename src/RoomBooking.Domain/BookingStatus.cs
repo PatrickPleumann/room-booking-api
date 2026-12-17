@@ -4,6 +4,5 @@
     {
         Confirmed = 1,
         Cancelled
-
     }
 }
